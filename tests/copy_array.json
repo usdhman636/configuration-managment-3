@@ -1,0 +1,11 @@
+[
+  { "op": "load_const", "b": 11 }, { "op": "load_const", "b": 10 }, { "op": "write_mem" },
+  { "op": "load_const", "b": 22 }, { "op": "load_const", "b": 11 }, { "op": "write_mem" },
+  { "op": "load_const", "b": 33 }, { "op": "load_const", "b": 12 }, { "op": "write_mem" },
+  { "op": "load_const", "b": 44 }, { "op": "load_const", "b": 13 }, { "op": "write_mem" },
+
+  { "op": "load_const", "b": 10 }, { "op": "read_mem" }, { "op": "load_const", "b": 20 }, { "op": "write_mem" },
+  { "op": "load_const", "b": 11 }, { "op": "read_mem" }, { "op": "load_const", "b": 21 }, { "op": "write_mem" },
+  { "op": "load_const", "b": 12 }, { "op": "read_mem" }, { "op": "load_const", "b": 22 }, { "op": "write_mem" },
+  { "op": "load_const", "b": 13 }, { "op": "read_mem" }, { "op": "load_const", "b": 23 }, { "op": "write_mem" }
+]
