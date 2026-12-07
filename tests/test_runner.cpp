@@ -130,6 +130,47 @@ void test_stage4_alu_less_than() {
     std::cout << "[PASS] Stage 4: ALU '<' comparison and memory verification\n";
 }
 
+void run_and_check_vector(const std::string& json_path,
+                          std::size_t base_addr,
+                          const std::vector<int64_t>& expected_vec,
+                          const std::string& csv_path) {
+    const std::string json = read_text_file(json_path);
+    const uvm::ProgramIR ir = uvm::parse_assembly_json(json);
+    const uvm::ByteBuffer code = uvm::encode_program(ir);
+
+    uvm::VirtualMachine vm;
+    vm.load_program(code);
+    vm.run();
+
+    const std::size_t end_addr = base_addr + expected_vec.size() - 1;
+    for (std::size_t i = 0; i < expected_vec.size(); ++i) {
+        assert(vm.read_data_word(base_addr + i) == expected_vec[i]);
+    }
+
+    vm.dump_memory_csv(csv_path, {base_addr, end_addr});
+    std::string expected_csv = "address,value\n";
+    for (std::size_t i = 0; i < expected_vec.size(); ++i) {
+        expected_csv += std::to_string(base_addr + i) + "," +
+                        std::to_string(expected_vec[i]) + "\n";
+    }
+    const std::string actual_csv = read_text_file(csv_path);
+    assert(actual_csv == expected_csv);
+    std::remove(csv_path.c_str());
+}
+
+void test_stage5_vector5_and_examples() {
+    run_and_check_vector("tests/vec5_lt_task.json", 200,
+                         {1, 0, 0, 0, 1}, "build/test_vec5.csv");
+    run_and_check_vector("tests/example1_ascending.json", 300,
+                         {1, 1, 1, 1, 1}, "build/test_ex1.csv");
+    run_and_check_vector("tests/example2_descending.json", 400,
+                         {0, 1, 0, 0, 0}, "build/test_ex2.csv");
+    run_and_check_vector("tests/example3_alternating.json", 500,
+                         {1, 0, 1, 0, 0}, "build/test_ex3.csv");
+
+    std::cout << "[PASS] Stage 5: 5-element vector '<' task & 3 examples\n";
+}
+
 }  // namespace
 
 int main() {
@@ -138,7 +179,8 @@ int main() {
         test_stage2_spec_encoding();
         test_stage3_memory_and_array_copy();
         test_stage4_alu_less_than();
-        std::cout << "All Stages 1-4 tests passed!\n";
+        test_stage5_vector5_and_examples();
+        std::cout << "All Stages 1-5 tests passed!\n";
     } catch (const std::exception& ex) {
         std::cerr << "[FAIL] Unexpected exception: " << ex.what() << "\n";
         return 1;

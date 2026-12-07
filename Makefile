@@ -13,7 +13,7 @@ ASM_OBJS := $(BUILD_DIR)/assembler_main.o $(CORE_OBJS)
 VM_OBJS := $(BUILD_DIR)/interpreter_main.o $(CORE_OBJS)
 TEST_OBJS := $(BUILD_DIR)/test_runner.o $(CORE_OBJS)
 
-.PHONY: all clean test test-cli test-alu
+.PHONY: all clean test test-cli test-alu test-stage5
 
 all: $(ASM_TARGET) $(VM_TARGET)
 
@@ -48,6 +48,20 @@ test-alu: $(ASM_TARGET) $(VM_TARGET)
 	$(ASM_TARGET) tests/lt_alu_test.json $(BUILD_DIR)/lt_alu_test.bin
 	$(VM_TARGET) $(BUILD_DIR)/lt_alu_test.bin $(BUILD_DIR)/lt_alu_dump.csv 110 112
 	type "$(BUILD_DIR)\lt_alu_dump.csv"
+
+test-stage5: $(ASM_TARGET) $(VM_TARGET)
+	$(ASM_TARGET) tests/vec5_lt_task.json $(BUILD_DIR)/vec5.bin
+	$(VM_TARGET) $(BUILD_DIR)/vec5.bin $(BUILD_DIR)/vec5_dump.csv 200 204
+	type "$(BUILD_DIR)\vec5_dump.csv"
+	$(ASM_TARGET) tests/example1_ascending.json $(BUILD_DIR)/ex1.bin
+	$(VM_TARGET) $(BUILD_DIR)/ex1.bin $(BUILD_DIR)/ex1_dump.csv 300 304
+	type "$(BUILD_DIR)\ex1_dump.csv"
+	$(ASM_TARGET) tests/example2_descending.json $(BUILD_DIR)/ex2.bin
+	$(VM_TARGET) $(BUILD_DIR)/ex2.bin $(BUILD_DIR)/ex2_dump.csv 400 404
+	type "$(BUILD_DIR)\ex2_dump.csv"
+	$(ASM_TARGET) tests/example3_alternating.json $(BUILD_DIR)/ex3.bin
+	$(VM_TARGET) $(BUILD_DIR)/ex3.bin $(BUILD_DIR)/ex3_dump.csv 500 504
+	type "$(BUILD_DIR)\ex3_dump.csv"
 
 clean:
 	if exist "$(BUILD_DIR)" rmdir /s /q "$(BUILD_DIR)"

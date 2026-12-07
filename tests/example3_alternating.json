@@ -1,0 +1,28 @@
+[
+  { "op": "load_const", "b": 0 },    { "op": "load_const", "b": 500 }, { "op": "write_mem" },
+  { "op": "load_const", "b": 500 },  { "op": "load_const", "b": 501 }, { "op": "write_mem" },
+  { "op": "load_const", "b": 255 },  { "op": "load_const", "b": 502 }, { "op": "write_mem" },
+  { "op": "load_const", "b": 1024 }, { "op": "load_const", "b": 503 }, { "op": "write_mem" },
+  { "op": "load_const", "b": 1 },    { "op": "load_const", "b": 504 }, { "op": "write_mem" },
+
+  { "op": "load_const", "b": 1 },    { "op": "load_const", "b": 510 }, { "op": "write_mem" },
+  { "op": "load_const", "b": 250 },  { "op": "load_const", "b": 511 }, { "op": "write_mem" },
+  { "op": "load_const", "b": 256 },  { "op": "load_const", "b": 512 }, { "op": "write_mem" },
+  { "op": "load_const", "b": 512 },  { "op": "load_const", "b": 513 }, { "op": "write_mem" },
+  { "op": "load_const", "b": 1 },    { "op": "load_const", "b": 514 }, { "op": "write_mem" },
+
+  { "op": "load_const", "b": 510 }, { "op": "read_mem" }, { "op": "lt", "b": 500 },
+  { "op": "load_const", "b": 500 }, { "op": "write_mem" },
+
+  { "op": "load_const", "b": 511 }, { "op": "read_mem" }, { "op": "lt", "b": 501 },
+  { "op": "load_const", "b": 501 }, { "op": "write_mem" },
+
+  { "op": "load_const", "b": 512 }, { "op": "read_mem" }, { "op": "lt", "b": 502 },
+  { "op": "load_const", "b": 502 }, { "op": "write_mem" },
+
+  { "op": "load_const", "b": 513 }, { "op": "read_mem" }, { "op": "lt", "b": 503 },
+  { "op": "load_const", "b": 503 }, { "op": "write_mem" },
+
+  { "op": "load_const", "b": 514 }, { "op": "read_mem" }, { "op": "lt", "b": 504 },
+  { "op": "load_const", "b": 504 }, { "op": "write_mem" }
+]
