@@ -4,14 +4,16 @@ CXXFLAGS := -std=c++17 -O2 -Wall -Wextra -Wpedantic -Isrc
 BUILD_DIR := build
 ASM_TARGET := $(BUILD_DIR)/assembler.exe
 VM_TARGET := $(BUILD_DIR)/interpreter.exe
+TEST_TARGET := $(BUILD_DIR)/test_runner.exe
 
-ASM_SRCS := src/assembler_main.cpp src/ir.cpp src/encoder.cpp
-ASM_OBJS := $(patsubst src/%.cpp,$(BUILD_DIR)/%.o,$(ASM_SRCS))
+CORE_SRCS := src/ir.cpp src/encoder.cpp src/vm.cpp
+CORE_OBJS := $(patsubst src/%.cpp,$(BUILD_DIR)/%.o,$(CORE_SRCS))
 
-VM_SRCS := src/interpreter_main.cpp src/vm.cpp
-VM_OBJS := $(patsubst src/%.cpp,$(BUILD_DIR)/%.o,$(VM_SRCS))
+ASM_OBJS := $(BUILD_DIR)/assembler_main.o $(CORE_OBJS)
+VM_OBJS := $(BUILD_DIR)/interpreter_main.o $(CORE_OBJS)
+TEST_OBJS := $(BUILD_DIR)/test_runner.o $(CORE_OBJS)
 
-.PHONY: all clean test test-copy
+.PHONY: all clean test test-cli
 
 all: $(ASM_TARGET) $(VM_TARGET)
 
@@ -21,16 +23,23 @@ $(BUILD_DIR):
 $(BUILD_DIR)/%.o: src/%.cpp | $(BUILD_DIR)
 	$(CXX) $(CXXFLAGS) -c $< -o $@
 
+$(BUILD_DIR)/test_runner.o: tests/test_runner.cpp | $(BUILD_DIR)
+	$(CXX) $(CXXFLAGS) -c $< -o $@
+
 $(ASM_TARGET): $(ASM_OBJS)
 	$(CXX) $(CXXFLAGS) $^ -o $@
 
 $(VM_TARGET): $(VM_OBJS)
 	$(CXX) $(CXXFLAGS) $^ -o $@
 
-test: $(ASM_TARGET)
-	$(ASM_TARGET) tests/spec_tests.json $(BUILD_DIR)/spec_test.bin --test
+$(TEST_TARGET): $(TEST_OBJS)
+	$(CXX) $(CXXFLAGS) $^ -o $@
 
-test-copy: $(ASM_TARGET) $(VM_TARGET)
+test: $(TEST_TARGET) $(ASM_TARGET) $(VM_TARGET)
+	$(TEST_TARGET)
+
+test-cli: $(ASM_TARGET) $(VM_TARGET)
+	$(ASM_TARGET) tests/spec_tests.json $(BUILD_DIR)/spec_test.bin --test
 	$(ASM_TARGET) tests/copy_array.json $(BUILD_DIR)/copy_array.bin
 	$(VM_TARGET) $(BUILD_DIR)/copy_array.bin $(BUILD_DIR)/copy_dump.csv 10 23
 	type "$(BUILD_DIR)\copy_dump.csv"

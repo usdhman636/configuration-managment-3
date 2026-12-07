@@ -144,7 +144,7 @@ void VirtualMachine::dump_memory_csv(const std::string& csv_path,
         throw std::runtime_error("VM dump error: invalid memory address range");
     }
 
-    std::ofstream out(csv_path);
+    std::ofstream out(csv_path, std::ios::binary);
     if (!out) {
         throw std::runtime_error("VM dump error: failed to open CSV output file");
     }
