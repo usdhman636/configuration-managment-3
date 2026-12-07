@@ -124,7 +124,14 @@ void VirtualMachine::execute_instruction(const InstructionIR& inst) {
     }
 
     if (inst.opcode_a == OP_LESS_THAN) {
-        throw std::runtime_error("VM exec error: '<' instruction scheduled for Step 4");
+        if (!inst.operand_b.has_value()) {
+            throw std::runtime_error("VM exec error: missing operand B for '<'");
+        }
+        const int64_t lhs = read_data_word(static_cast<std::size_t>(*inst.operand_b));
+        const int64_t rhs = pop_stack();
+        const int64_t cmp_result = (lhs < rhs) ? 1 : 0;
+        push_stack(cmp_result);
+        return;
     }
 
     throw std::runtime_error("VM exec error: unsupported opcode");

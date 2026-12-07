@@ -13,7 +13,7 @@ ASM_OBJS := $(BUILD_DIR)/assembler_main.o $(CORE_OBJS)
 VM_OBJS := $(BUILD_DIR)/interpreter_main.o $(CORE_OBJS)
 TEST_OBJS := $(BUILD_DIR)/test_runner.o $(CORE_OBJS)
 
-.PHONY: all clean test test-cli
+.PHONY: all clean test test-cli test-alu
 
 all: $(ASM_TARGET) $(VM_TARGET)
 
@@ -43,6 +43,11 @@ test-cli: $(ASM_TARGET) $(VM_TARGET)
 	$(ASM_TARGET) tests/copy_array.json $(BUILD_DIR)/copy_array.bin
 	$(VM_TARGET) $(BUILD_DIR)/copy_array.bin $(BUILD_DIR)/copy_dump.csv 10 23
 	type "$(BUILD_DIR)\copy_dump.csv"
+
+test-alu: $(ASM_TARGET) $(VM_TARGET)
+	$(ASM_TARGET) tests/lt_alu_test.json $(BUILD_DIR)/lt_alu_test.bin
+	$(VM_TARGET) $(BUILD_DIR)/lt_alu_test.bin $(BUILD_DIR)/lt_alu_dump.csv 110 112
+	type "$(BUILD_DIR)\lt_alu_dump.csv"
 
 clean:
 	if exist "$(BUILD_DIR)" rmdir /s /q "$(BUILD_DIR)"

@@ -103,6 +103,33 @@ void test_stage3_memory_and_array_copy() {
     std::cout << "[PASS] Stage 3: Memory read/write, array copy & CSV dump\n";
 }
 
+void test_stage4_alu_less_than() {
+    const std::string json = read_text_file("tests/lt_alu_test.json");
+    const uvm::ProgramIR ir = uvm::parse_assembly_json(json);
+    const uvm::ByteBuffer code = uvm::encode_program(ir);
+
+    uvm::VirtualMachine vm;
+    vm.load_program(code);
+    vm.run();
+
+    assert(vm.read_data_word(110) == 1);
+    assert(vm.read_data_word(111) == 0);
+    assert(vm.read_data_word(112) == 0);
+
+    const std::string csv_path = "build/test_stage4_dump.csv";
+    vm.dump_memory_csv(csv_path, {110, 112});
+    const std::string csv = read_text_file(csv_path);
+    const std::string expected_csv =
+        "address,value\n"
+        "110,1\n"
+        "111,0\n"
+        "112,0\n";
+    assert(csv == expected_csv);
+    std::remove(csv_path.c_str());
+
+    std::cout << "[PASS] Stage 4: ALU '<' comparison and memory verification\n";
+}
+
 }  // namespace
 
 int main() {
@@ -110,7 +137,8 @@ int main() {
         test_stage1_ir_parsing();
         test_stage2_spec_encoding();
         test_stage3_memory_and_array_copy();
-        std::cout << "All Stages 1-3 tests passed!\n";
+        test_stage4_alu_less_than();
+        std::cout << "All Stages 1-4 tests passed!\n";
     } catch (const std::exception& ex) {
         std::cerr << "[FAIL] Unexpected exception: " << ex.what() << "\n";
         return 1;
