@@ -1,3 +1,4 @@
+#include "encoder.hpp"
 #include "ir.hpp"
 
 #include <fstream>
@@ -15,6 +16,20 @@ std::string read_file(const std::string& path) {
     std::ostringstream ss;
     ss << in.rdbuf();
     return ss.str();
+}
+
+void write_binary_file(const std::string& path, const uvm::ByteBuffer& data) {
+    std::ofstream out(path, std::ios::binary);
+    if (!out) {
+        throw std::runtime_error("Failed to open output file: " + path);
+    }
+    if (!data.empty()) {
+        out.write(reinterpret_cast<const char*>(data.data()),
+                  static_cast<std::streamsize>(data.size()));
+    }
+    if (!out) {
+        throw std::runtime_error("Failed to write binary output: " + path);
+    }
 }
 
 void print_usage() {
@@ -46,17 +61,13 @@ int main(int argc, char* argv[]) {
     try {
         std::string source = read_file(input_path);
         uvm::ProgramIR ir = uvm::parse_assembly_json(source);
+        uvm::ByteBuffer machine_code = uvm::encode_program(ir);
+        write_binary_file(output_path, machine_code);
 
-        // Touch output_path so CLI contract is validated; binary encoding arrives in Step 2.
-        std::ofstream out(output_path, std::ios::binary);
-        if (!out) {
-            throw std::runtime_error("Failed to open output file: " + output_path);
-        }
-
+        std::cout << "Binary output size: " << machine_code.size() << " bytes\n";
         if (test_mode) {
             uvm::print_ir_test_output(ir);
-        } else {
-            std::cout << "Parsed " << ir.size() << " instructions into IR.\n";
+            uvm::print_bytes_test_output(machine_code);
         }
     } catch (const std::exception& ex) {
         std::cerr << "Error: " << ex.what() << "\n";

@@ -4,7 +4,7 @@ CXXFLAGS := -std=c++17 -O2 -Wall -Wextra -Wpedantic -Isrc
 BUILD_DIR := build
 ASM_TARGET := $(BUILD_DIR)/assembler.exe
 
-ASM_SRCS := src/assembler_main.cpp src/ir.cpp
+ASM_SRCS := src/assembler_main.cpp src/ir.cpp src/encoder.cpp
 ASM_OBJS := $(patsubst src/%.cpp,$(BUILD_DIR)/%.o,$(ASM_SRCS))
 
 .PHONY: all clean test
